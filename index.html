@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Найди пару</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="app">
+        <!-- Меню выбора сложности -->
+        <section class="menu" id="menu">
+            <div class="menu__logo-wrap">
+                <img src="img/main_menu/logo.png" alt="Найди пару" class="logo">
+            </div>
+
+            <div class="menu__buttons">
+                <button class="btn-level" data-level="easy">
+                    <img src="img/main_menu/easy.png" alt="Лёгкий" class="btn-img">
+                </button>
+                <button class="btn-level" data-level="medium">
+                    <img src="img/main_menu/medium.png" alt="Средний" class="btn-img">
+                </button>
+                <button class="btn-level" data-level="hard">
+                    <img src="img/main_menu/hard.png" alt="Сложный" class="btn-img">
+                </button>
+            </div>
+        </section>
+
+        <!-- Игровое поле -->
+        <section class="game" id="game" hidden>
+            <div class="info">
+                <div class="info__item">
+                    <img src="img/main_menu/level.png" alt="Уровень" class="info-title-img">
+                    <span class="info-value" id="level-name">—</span>
+                </div>
+                <div class="info__item">
+                    <img src="img/main_menu/step.png" alt="Ходов" class="info-title-img">
+                    <span class="info-value"><b id="moves">0</b></span>
+                </div>
+                <div class="info__item">
+                    <img src="img/main_menu/hide.png" alt="Найдено" class="info-title-img">
+                    <span class="info-value"><b id="found">0</b> / <b id="total">0</b></span>
+                </div>
+            </div>
+
+            <div class="board-wrap">
+                <div class="board" id="board"></div>
+            </div>
+
+            <div class="game__controls">
+                <button class="btn" id="restart">Начать заново</button>
+                <button class="btn btn--ghost" id="back">В меню</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Экран результата вынесен в самый конец -->
+    <div class="result-screen" id="result-screen" hidden>
+        <img id="result-img" src="" alt="Результат">
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

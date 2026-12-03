@@ -1,0 +1,486 @@
+/* ========== Базовые настройки ========== */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: clamp(14px, 0.9vw + 4px, 18px);
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  font-family: Arial, sans-serif;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+  background: #000;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url('img/main_menu/bg.jpg') center/cover no-repeat fixed;
+  z-index: -2;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.9) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Градиент не анимируется через transition, поэтому transition убран:
+   цвета win/lose подменяются мгновенно — визуально это скрыто фейдом result-screen */
+
+body.win::after {
+  background: linear-gradient(to bottom, rgba(16, 185, 129, 0.4) 0%, rgba(0, 0, 0, 0.9) 100%);
+}
+
+body.lose::after {
+  background: linear-gradient(to bottom, rgba(239, 68, 68, 0.4) 0%, rgba(0, 0, 0, 0.9) 100%);
+}
+
+[hidden] { display: none !important; }
+
+body.playing {
+  height: 100vh;
+  padding: 0;
+  display: block;
+}
+
+.app {
+  width: 100%;
+  max-width: 120rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+body.playing .app {
+  max-width: none;
+  height: 100%;
+}
+
+/* ========== Меню ========== */
+.menu {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6rem;
+  padding: 2rem;
+
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.menu.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.menu__logo-wrap {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex: 1;
+  height: 100%;
+}
+
+.logo {
+  width: 100%;
+  max-width: 40rem;
+  max-height: 70vh;
+  object-fit: contain;
+  filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.6));
+  animation: floatLogo 4s ease-in-out infinite;
+}
+
+@keyframes floatLogo {
+  0% { transform: translateY(0px) rotate(-1deg); }
+  50% { transform: translateY(-15px) rotate(1deg); }
+  100% { transform: translateY(0px) rotate(-1deg); }
+}
+
+.menu__buttons {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  flex: 1;
+  height: 100%;
+  gap: 0.5rem;
+}
+
+.btn-level {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  filter: drop-shadow(0 8px 15px rgba(0, 0, 0, 0.4));
+}
+
+.btn-img {
+  width: 100%;
+  max-width: 28rem;
+  max-height: 22vh;
+  object-fit: contain;
+  display: block;
+  transition: filter 0.2s ease;
+}
+
+.btn-level:hover {
+  animation: tiltAndScale 2s ease-in-out infinite;
+  z-index: 2;
+}
+
+/* Цвет подсветки привязан к data-level вместо:nth-child:
+   теперь он совпадает с LEVELS.color в JS и не дублируется руками */
+.btn-level[data-level='easy']:hover {
+  filter: drop-shadow(0 0 15px rgba(115, 233, 69, 0.8)) drop-shadow(0 0 30px rgba(115, 233, 69, 0.6)) brightness(1.1);
+}
+
+.btn-level[data-level='medium']:hover {
+  filter: drop-shadow(0 0 15px rgba(244, 212, 5, 0.8)) drop-shadow(0 0 30px rgba(244, 212, 5, 0.6)) brightness(1.1);
+}
+
+.btn-level[data-level='hard']:hover {
+  filter: drop-shadow(0 0 15px rgba(209, 7, 19, 0.8)) drop-shadow(0 0 30px rgba(209, 7, 19, 0.6)) brightness(1.1);
+}
+
+@keyframes tiltAndScale {
+  0% { transform: scale(1.05) rotate(-3deg); }
+  50% { transform: scale(1.05) rotate(3deg); }
+  100% { transform: scale(1.05) rotate(-3deg); }
+}
+
+/* ========== Общие кнопки ========== */
+.btn {
+  padding: 0.7rem 1.5rem;
+  font-size: 1.3rem;
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+
+  border: 2px solid transparent;
+  border-radius: 0.6rem;
+
+  background: var(--theme-glow, #6c63ff);
+  color: #111;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.btn:hover {
+  filter: brightness(1.2);
+  box-shadow: 0 0 15px var(--theme-glow, #6c63ff);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: var(--theme-glow, #55557a);
+  color: var(--theme-glow, #cfcfe8);
+  box-shadow: none;
+}
+
+.btn--ghost:hover {
+  background: rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 0 10px var(--theme-glow, transparent);
+}
+
+/* ========== Панель статистики ========== */
+.info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+  flex: 0 0 auto;
+  padding: 0.5rem 0;
+}
+
+.info__item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.info-title-img {
+  height: 2.2rem;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.8));
+}
+
+.info-value {
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 1px;
+  color: var(--theme-glow, #fff);
+
+  -webkit-text-stroke: 1px #000;
+  text-shadow: 2px 2px 0 #000, 0 0 10px var(--theme-glow, transparent);
+
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  text-transform: uppercase;
+}
+
+.info-value b {
+  font-weight: inherit;
+}
+
+/* ========== Игра ========== */
+.game {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.board.hide-cards {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.5s ease;
+}
+
+.board-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  position: relative;
+  perspective: 1000px;
+}
+
+.board {
+  --cols: 4;
+  --rows: 3;
+  --gap: 0.6rem;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), 1fr);
+  gap: var(--gap);
+  width: 100%;
+  height: 100%;
+  max-width: calc(100vh * (var(--cols) / var(--rows)));
+  max-height: calc(100vw * (var(--rows) / var(--cols)));
+  position: relative;
+}
+
+/* ========== Анимация «Раздача карт» ========== */
+@keyframes dealCard {
+  0% { opacity: 0; transform: scale(0.1) translateY(-500px) rotate(-45deg); }
+  100% { opacity: 1; transform: scale(1) translateY(0) rotate(0); }
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 600px;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.3s ease;
+  border-radius: 0.6rem;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  animation: dealCard 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) backwards;
+}
+
+/* Фокус с клавиатуры: карточки теперь role="button" + tabindex в JS */
+.card:focus-visible {
+  outline: 3px solid var(--theme-glow, #6c63ff);
+  outline-offset: 2px;
+  z-index: 3;
+}
+
+.card:hover {
+  box-shadow: 0 0 20px var(--theme-glow, #6c63ff), 0 0 40px var(--theme-glow, #6c63ff);
+  z-index: 2;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.4s;
+  transform-style: preserve-3d;
+}
+
+.card.flipped .card-inner,
+.card.matched .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-front,
+.card-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px solid transparent;
+  transition: border-color 0.3s ease;
+}
+
+.card:hover .card-front,
+.card:hover .card-back {
+  border-color: var(--theme-glow, #6c63ff);
+}
+
+.card-back {
+  background: #1e1e2e;
+  border-color: #3a3a5c;
+  padding: 10%;
+}
+
+.card-back img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.2));
+}
+
+.card-front {
+  transform: rotateY(180deg);
+  background: #2a2a44;
+}
+
+.card-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card.matched {
+  cursor: default;
+  pointer-events: none;
+  animation: pop 0.35s ease !important;
+  box-shadow: 0 0 30px var(--theme-glow, #6c63ff), 0 0 60px var(--theme-glow, #6c63ff);
+}
+
+@keyframes pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.card.vanish {
+  animation: vanish 0.6s ease forwards !important;
+}
+
+@keyframes vanish {
+  0% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1.2); }
+  60% { transform: scale(1.15) rotate(4deg); opacity: 0.85; filter: brightness(1.6); }
+  100% { transform: scale(0.2) rotate(-10deg); opacity: 0; filter: brightness(2); }
+}
+
+.card.gone {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ========== Анимация «Сбор в центр» ========== */
+.board.suck-in .card {
+  animation: suckIntoCenter 0.6s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards !important;
+}
+
+@keyframes suckIntoCenter {
+  0% { transform: scale(1) translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: scale(0) translate(0, 0) rotate(360deg); opacity: 0; filter: brightness(3); }
+}
+
+.board.suck-in .card:nth-child(odd) { animation-delay: 0.05s; }
+.board.suck-in .card:nth-child(3n) { animation-delay: 0.1s; }
+.board.suck-in .card:nth-child(4n) { animation-delay: 0.02s; }
+
+/* ========== Кнопки внизу ========== */
+.game__controls {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 0.75rem;
+  padding-bottom: 0.5rem;
+  position: relative;
+  z-index: 100;
+}
+
+/* ========== Экран победы/поражения ========== */
+.result-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0;
+  /* 0.4s вместо 1.2s: hideResult() в JS прячет экран через 400 мс,
+     при 1.2s фейд обрезался на третьей части анимации */
+  transition: opacity 0.4s ease;
+}
+
+.result-screen.show {
+  opacity: 1;
+}
+
+.result-screen img {
+  max-width: 80vw;
+  max-height: 70vh;
+  object-fit: contain;
+  filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.9));
+  animation: popIn 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ========== Доступность: уважаем настройку «уменьшить движение» ========== */
+@media (prefers-reduced-motion: reduce) {
+  .logo,
+  .btn-level:hover,
+  .card,
+  .result-screen img {
+    animation: none;
+  }
+
+  .card-inner,
+  .board.hide-cards,
+  .result-screen,
+  .menu {
+    transition: none;
+  }
+}
