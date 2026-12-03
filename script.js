@@ -1,3 +1,41 @@
+
+/* ==================== Фоновая музыка ==================== */
+const bgMusic = new Audio('music/music.mp3');
+bgMusic.loop = true;   // зацикливается бесконечно
+bgMusic.volume = 0.3;
+
+// Пробуем включить сразу при загрузке страницы
+bgMusic.play().catch(() => {
+    // Автоплей заблокирован — включим на первом взаимодействии
+    const startMusic = () => {
+        bgMusic.play().catch(() => { });
+        document.removeEventListener('pointerdown', startMusic);
+        document.removeEventListener('keydown', startMusic);
+    };
+    document.addEventListener('pointerdown', startMusic);
+    document.addEventListener('keydown', startMusic);
+});
+
+/* ==================== Звуки ==================== */
+const flipOpenSound = new Audio('music/card_music_open.mp3');
+flipOpenSound.volume = 0.6; // эффект не должен быть громче фона
+
+const flipCloseSound = new Audio('music/card_music_close.mp3');
+flipCloseSound.volume = 0.6; // эффект не должен быть громче фона
+
+const flipWinSound = new Audio('music/card_music_win.mp3');
+flipWinSound.volume = 0.6;
+
+const winSound = new Audio('music/music_win.mp3');
+winSound.volume = 0.6;
+
+const loseSound = new Audio('music/music_lose.mp3');
+loseSound.volume = 0.6;
+
+const hoverSound = new Audio('music/music_click.mp3');
+hoverSound.volume = 0.25;
+
+
 /* ==================== Конфиг уровней ==================== */
 const LEVELS = {
     easy: { name: 'Лёгкий', cols: 4, pairs: 6, gap: '0.6rem', limit: 12, color: '#73e945' },
@@ -115,7 +153,11 @@ function createCard(imageSrc) {
 
 /* ==================== Экран результата ==================== */
 function showResult(isWin) {
+    clearPendingTimers();
     gameOver = true;
+    bgMusic.volume = 0.1;
+
+    (isWin ? winSound : loseSound).play().catch(() => { });
     resultImg.src = isWin ? 'img/main_menu/win.png' : 'img/main_menu/lose.png';
 
     document.body.classList.remove('win', 'lose');
@@ -150,6 +192,9 @@ function flipCard(card) {
 
     card.classList.add('flipped');
 
+    flipOpenSound.currentTime = 0; // всегда проигрываем с начала
+    flipOpenSound.play().catch(() => { });
+
     if (!firstCard) {
         firstCard = card;
         return;
@@ -165,8 +210,12 @@ function flipCard(card) {
     if (a.dataset.image === b.dataset.image) {
         a.classList.add('matched');
         b.classList.add('matched');
+
         foundPairs++;
         foundEl.textContent = foundPairs;
+
+        flipWinSound.currentTime = 0;
+        flipWinSound.play().catch(() => { });
 
         setTimer(() => { a.classList.add('vanish'); b.classList.add('vanish'); }, 250);
         setTimer(() => { a.classList.add('gone'); b.classList.add('gone'); }, 850);
@@ -178,12 +227,16 @@ function flipCard(card) {
         }
     } else {
         setTimer(() => {
+            flipCloseSound.currentTime = 0;
+            flipCloseSound.play().catch(() => { });
             a.classList.remove('flipped');
             b.classList.remove('flipped');
-            resetTurn();
 
             if (moves >= maxMoves && foundPairs < totalPairs) {
+                gameOver = true;   // блокируем сразу, resetTurn не вызываем
                 setTimer(() => showResult(false), 1600);
+            } else {
+                resetTurn();
             }
         }, 900);
     }
@@ -210,6 +263,9 @@ function startGame(levelKey) {
     foundPairs = 0;
     totalPairs = level.pairs;
     maxMoves = level.limit;
+    bgMusic.volume = 0.3;
+    winSound.pause(); winSound.currentTime = 0;
+    loseSound.pause(); loseSound.currentTime = 0;
 
     boardEl.classList.remove('hide-cards', 'suck-in');
     boardEl.innerHTML = '';
@@ -263,6 +319,9 @@ function goToMenu(instant = false) {
         clearPendingTimers();
         gameEl.hidden = true;
         menuEl.hidden = false;
+        bgMusic.volume = 0.3;
+        winSound.pause(); winSound.currentTime = 0;
+        loseSound.pause(); loseSound.currentTime = 0;
         document.body.classList.remove('playing');
         boardEl.innerHTML = '';
         boardEl.classList.remove('hide-cards', 'suck-in');
@@ -313,3 +372,11 @@ document.querySelectorAll('.btn-level').forEach(btn => {
 
 restartBtn.addEventListener('click', restartGame);
 backBtn.addEventListener('click', () => goToMenu());
+
+
+document.querySelectorAll('.btn-level, .btn').forEach(btn => {
+    btn.addEventListener('mouseenter', () => {
+        hoverSound.currentTime = 0;
+        hoverSound.play().catch(() => {});
+    });
+});
